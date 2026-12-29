@@ -41,7 +41,12 @@ class VectraActiveEnforcementConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         status_code = response.status_code
@@ -62,7 +67,12 @@ class VectraActiveEnforcementConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, (f"Unable to parse JSON response. Error: {e!s}")), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, (f"Unable to parse JSON response. Error: {e!s}")
+                ),
+                None,
+            )
 
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
@@ -91,13 +101,18 @@ class VectraActiveEnforcementConnector(BaseConnector):
             ).format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
             return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get"
+    ):
         config = self.get_config()
         resp_json = None
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, (f"Invalid method: {method}")), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, (f"Invalid method: {method}")),
+                resp_json,
+            )
 
         url = self._base_url + endpoint
         try:
@@ -110,7 +125,12 @@ class VectraActiveEnforcementConnector(BaseConnector):
                 params=params,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, (f"Error Connecting to server. Details: {e!s}")), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, (f"Error Connecting to server. Details: {e!s}")
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -120,7 +140,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
         """
         ret_val, response = self._make_rest_call("/hosts", action_result, params=request_params)
         if phantom.is_fail(ret_val):
-            self.save_progress(f"Atttempt to retrive host failed. Error: {action_result.get_message()}")
+            self.save_progress(
+                f"Atttempt to retrive host failed. Error: {action_result.get_message()}"
+            )
             return action_result.get_status()
         else:
             if response == []:
@@ -145,9 +167,13 @@ class VectraActiveEnforcementConnector(BaseConnector):
         """
         Returns dict of detections and set of ips associated with detections
         """
-        ret_val, response = self._make_rest_call("/detections", action_result, params=request_params)
+        ret_val, response = self._make_rest_call(
+            "/detections", action_result, params=request_params
+        )
         if phantom.is_fail(ret_val):
-            self.save_progress(f"Atttempt to retrive host failed. Error: {action_result.get_message()}")
+            self.save_progress(
+                f"Atttempt to retrive host failed. Error: {action_result.get_message()}"
+            )
             return (action_result.get_status(), None, None)
         else:
             if response == []:
@@ -174,7 +200,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
         self.save_progress("Retrieving currently blocked hosts list...")
         phantom_base_url = self.get_phantom_base_url()
         try:
-            blocked_hosts = requests.get(url=phantom_base_url + "rest/decided_list/blocked_hosts", verify=False)
+            blocked_hosts = requests.get(
+                url=phantom_base_url + "rest/decided_list/blocked_hosts", verify=False
+            )
             blocked_hosts = blocked_hosts.json()
         except requests.RequestException as rerr:
             return action_result.set_status(
@@ -198,10 +226,14 @@ class VectraActiveEnforcementConnector(BaseConnector):
                 ret_val = self._clear_blocked_hosts_list(action_result)
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
-                blocked_hosts = requests.get(url=phantom_base_url + "rest/decided_list/blocked_hosts", verify=False)
+                blocked_hosts = requests.get(
+                    url=phantom_base_url + "rest/decided_list/blocked_hosts", verify=False
+                )
                 blocked_hosts = blocked_hosts.json()
             except requests.RequestException:
-                return action_result.set_status(phantom.APP_ERROR, "Unable to retrieve list of currently blocked hosts")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Unable to retrieve list of currently blocked hosts"
+                )
             except Exception:
                 return action_result.set_status(
                     phantom.APP_ERROR,
@@ -229,7 +261,11 @@ class VectraActiveEnforcementConnector(BaseConnector):
             ret_val = self._clear_blocked_hosts_list(action_result)
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
-            return self.save_progress(("Successfully created containers for {} hosts").format(len(blocked_hosts["content"])))
+            return self.save_progress(
+                ("Successfully created containers for {} hosts").format(
+                    len(blocked_hosts["content"])
+                )
+            )
         if blocked_hosts["content"][0][0] != "empty" and len(host_dict) >= 1:
             for host in blocked_hosts["content"]:
                 if len(host) < 2:
@@ -239,7 +275,11 @@ class VectraActiveEnforcementConnector(BaseConnector):
                     unblock_list.append(host[0])
 
             for host in host_dict:
-                if not any(list_host[1] == host for list_host in blocked_hosts["content"] if len(list_host) >= 2):
+                if not any(
+                    list_host[1] == host
+                    for list_host in blocked_hosts["content"]
+                    if len(list_host) >= 2
+                ):
                     self._block_host(host_dict[host])
 
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -248,18 +288,28 @@ class VectraActiveEnforcementConnector(BaseConnector):
         phantom_base_url = self.get_phantom_base_url()
         try:
             requests.post(
-                url=(f"{phantom_base_url}rest/decided_list"), verify=False, data=json.dumps({"name": "blocked_hosts", "content": [["empty"]]})
+                url=(f"{phantom_base_url}rest/decided_list"),
+                verify=False,
+                data=json.dumps({"name": "blocked_hosts", "content": [["empty"]]}),
             )
             return self.save_progress("Cleared currently blocked hosts list")
         except requests.RequestException:
-            return action_result.set_status(phantom.APP_ERROR, "Unable to clear list of currently blocked hosts")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to clear list of currently blocked hosts"
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, (f"Unable to clear list of currently blocked hosts. Error:{e}"))
+            return action_result.set_status(
+                phantom.APP_ERROR, (f"Unable to clear list of currently blocked hosts. Error:{e}")
+            )
 
     def _block_host(self, host):
         config = self.get_config()
-        name = ("Block request: {ip} [{name}]").format(ip=host.get("ip", ""), name=host.get("name", ""))
-        identifier = ("vectra_block_request {ip} {time}").format(ip=host.get("ip", ""), time=strftime("%m/%d/%Y %H:%M", gmtime()))
+        name = ("Block request: {ip} [{name}]").format(
+            ip=host.get("ip", ""), name=host.get("name", "")
+        )
+        identifier = ("vectra_block_request {ip} {time}").format(
+            ip=host.get("ip", ""), time=strftime("%m/%d/%Y %H:%M", gmtime())
+        )
         artifact = create_artifact(host, "block", config["severity"])
         container_ret_val, message, self._block_container_id = self.save_container(
             create_container(name, identifier, artifact, config["severity"])
@@ -269,7 +319,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
     def _unblock_host(self, host):
         config = self.get_config()
         name = f"Unblock request: {host[0]} [{host[1]}]"
-        identifier = ("vectra_unblock_request {ip} {time}").format(ip=host[0], time=strftime("%m/%d/%Y %H:%M", gmtime()))
+        identifier = ("vectra_unblock_request {ip} {time}").format(
+            ip=host[0], time=strftime("%m/%d/%Y %H:%M", gmtime())
+        )
         artifact = {
             "name": host[1],
             "cef": {"act": "unblock", "dvc": host[0], "dvchost": host[1]},
@@ -297,7 +349,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
                     data=json.dumps({"name": "blocked_hosts", "content": content}),
                 )
             except requests.RequestException:
-                action_result.set_status(phantom.APP_ERROR, "Unable to update list of currently blocked hosts")
+                action_result.set_status(
+                    phantom.APP_ERROR, "Unable to update list of currently blocked hosts"
+                )
 
         return self.save_progress("Successfully updated block list")
 
@@ -321,7 +375,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
         action_result.add_data(summary_dict)
         summary = action_result.update_summary({})
         summary["retrieved_hosts"] = len(summary_dict)
-        return action_result.set_status(phantom.APP_SUCCESS, (f"Successfully retrieved {len(retrieved_hosts)} hosts"))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, (f"Successfully retrieved {len(retrieved_hosts)} hosts")
+        )
 
     def _handle_get_detections(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -336,7 +392,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
                 "state": param["state"],
                 "page_size": "all",
             }
-            _, retrieved_detections, retrieved_ips = self._process_detections(action_result, request_params)
+            _, retrieved_detections, retrieved_ips = self._process_detections(
+                action_result, request_params
+            )
             if retrieved_detections:
                 all_detections.update(retrieved_detections)
             if retrieved_ips:
@@ -347,19 +405,27 @@ class VectraActiveEnforcementConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary["retrieved_detections"] = len(summary_detections)
         summary["ip_list"] = list(all_ips)
-        return action_result.set_status(phantom.APP_SUCCESS, (f"Successfully retrieved {len(summary_detections)} detections"))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, (f"Successfully retrieved {len(summary_detections)} detections")
+        )
 
     def _handle_get_scored_hosts(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
         retrieved_hosts = {}
-        request_params = {"c_score_gte": param["cscore"], "t_score_gte": param["tscore"], "page_size": "all"}
+        request_params = {
+            "c_score_gte": param["cscore"],
+            "t_score_gte": param["tscore"],
+            "page_size": "all",
+        }
         self._process_hosts(None, action_result, request_params, retrieved_hosts)
         summary_dict = self._converts_object_to_json(retrieved_hosts)
         action_result.add_data(summary_dict)
         summary = action_result.update_summary({})
         summary["retrieved_hosts"] = len(summary_dict)
-        return action_result.set_status(phantom.APP_SUCCESS, (f"Successfully retrieved {len(retrieved_hosts)} hosts"))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, (f"Successfully retrieved {len(retrieved_hosts)} hosts")
+        )
 
     def _handle_get_tagged_hosts(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -371,7 +437,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
         action_result.add_data(summary_dict)
         summary = action_result.update_summary({})
         summary["retrieved_hosts"] = len(summary_dict)
-        return action_result.set_status(phantom.APP_SUCCESS, (f"Successfully retrieved {len(retrieved_hosts)} hosts"))
+        return action_result.set_status(
+            phantom.APP_SUCCESS, (f"Successfully retrieved {len(retrieved_hosts)} hosts")
+        )
 
     def _handle_on_poll(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -384,20 +452,34 @@ class VectraActiveEnforcementConnector(BaseConnector):
             request_params = {"tags": config.get("dtags", "block"), "page_size": "all"}
             self._process_hosts("tags", action_result, request_params, retrieved_hosts)
         if config["scores"]:
-            request_params = {"c_score_gte": config.get("cscore", 50), "t_score_gte": config.get("tscore", 50), "page_size": "all"}
+            request_params = {
+                "c_score_gte": config.get("cscore", 50),
+                "t_score_gte": config.get("tscore", 50),
+                "page_size": "all",
+            }
             self._process_hosts("scores", action_result, request_params, retrieved_hosts)
         if config["detections"]:
             if len(config.get("dettypes", "")) == 0:
-                return action_result.set_status(phantom.APP_ERROR, "Detections enabled. No detection types defined")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Detections enabled. No detection types defined"
+                )
             for dettype in config.get("dettypes", "").split(","):
-                request_params = {"type_vname": dettype.strip(), "state": "active", "page_size": "all"}
-                _, detections, detection_ips = self._process_detections(action_result, request_params)
+                request_params = {
+                    "type_vname": dettype.strip(),
+                    "state": "active",
+                    "page_size": "all",
+                }
+                _, detections, detection_ips = self._process_detections(
+                    action_result, request_params
+                )
                 if detections:
                     retrieved_detections.update(detections)
                 if detection_ips:
                     for ip in set(detection_ips):
                         request_params = {"last_source": ip, "state": "active", "page_size": "all"}
-                        self._process_hosts("detections", action_result, request_params, retrieved_hosts)
+                        self._process_hosts(
+                            "detections", action_result, request_params, retrieved_hosts
+                        )
 
         summary_host_dict = self._converts_object_to_json(retrieved_hosts)
         summary_detection_dict = self._converts_object_to_json(retrieved_detections)
@@ -457,7 +539,11 @@ if __name__ == "__main__":
     phantom_base_url = BaseConnector._get_phantom_base_url()
     r = requests.get(phantom_base_url + "login", verify=False)
     csrftoken = r.cookies["csrftoken"]
-    data = {"username": "admin", "password": "password", "csrfmiddlewaretoken": csrftoken}  # pragma: allowlist secret
+    data = {
+        "username": "admin",
+        "password": "password",  # pragma: allowlist secret
+        "csrfmiddlewaretoken": csrftoken,
+    }
     headers = {"Cookie": (f"csrftoken={csrftoken}"), "Referer": phantom_base_url + "login"}
     r2 = requests.post(phantom_base_url + "login", verify=False, data=data, headers=headers)
     sessionid = r2.cookies["sessionid"]
