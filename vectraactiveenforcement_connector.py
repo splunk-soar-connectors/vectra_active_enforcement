@@ -149,7 +149,7 @@ class VectraActiveEnforcementConnector(BaseConnector):
                 response = {"count": 0, "results": []}
             if search_type in ("tags", "scores", "detections"):
                 for host in response["results"]:
-                    if host["name"] in host_dict.keys():
+                    if host["name"] in host_dict:
                         host_dict[host["name"]].add_reason(search_type)
                     else:
                         host_dict.update({host["name"]: VectraHost(host)})
@@ -270,7 +270,7 @@ class VectraActiveEnforcementConnector(BaseConnector):
             for host in blocked_hosts["content"]:
                 if len(host) < 2:
                     continue
-                if host[1] not in host_dict.keys():
+                if host[1] not in host_dict:
                     self._unblock_host(host)
                     unblock_list.append(host[0])
 
