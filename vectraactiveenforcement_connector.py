@@ -23,7 +23,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from vectraactiveenforcement_consts import *
+import vectraactiveenforcement_consts as consts
 
 
 class RetVal(tuple):
@@ -152,13 +152,13 @@ class VectraActiveEnforcementConnector(BaseConnector):
                     if host["name"] in host_dict:
                         host_dict[host["name"]].add_reason(search_type)
                     else:
-                        host_dict.update({host["name"]: VectraHost(host)})
+                        host_dict.update({host["name"]: consts.VectraHost(host)})
                         host_dict[host["name"]].add_reason(search_type)
 
                 self.save_progress("Saved hosts: " + search_type)
                 return
             for host in response["results"]:
-                host_dict.update({host["name"]: VectraHost(host)})
+                host_dict.update({host["name"]: consts.VectraHost(host)})
 
             self.save_progress("Saved retrieved hosts")
             return
@@ -181,7 +181,7 @@ class VectraActiveEnforcementConnector(BaseConnector):
             detection_dict = {}
             ip_list = []
             for detection in response["results"]:
-                detection_dict.update({detection["id"]: VectraDetection(detection)})
+                detection_dict.update({detection["id"]: consts.VectraDetection(detection)})
                 ip_list.append(detection["src_ip"])
 
             self.save_progress("Saved detections: " + request_params["type_vname"])
@@ -310,9 +310,9 @@ class VectraActiveEnforcementConnector(BaseConnector):
         identifier = ("vectra_block_request {ip} {time}").format(
             ip=host.get("ip", ""), time=strftime("%m/%d/%Y %H:%M", gmtime())
         )
-        artifact = create_artifact(host, "block", config["severity"])
+        artifact = consts.create_artifact(host, "block", config["severity"])
         container_ret_val, message, self._block_container_id = self.save_container(
-            create_container(name, identifier, artifact, config["severity"])
+            consts.create_container(name, identifier, artifact, config["severity"])
         )
         self.save_progress(f"Successfully saved container: {self._block_container_id}")
 
@@ -331,7 +331,7 @@ class VectraActiveEnforcementConnector(BaseConnector):
             "source_data_identifier": "vectra",
         }
         container_ret_val, message, self._block_container_id = self.save_container(
-            create_container(name, identifier, artifact, config["severity"])
+            consts.create_container(name, identifier, artifact, config["severity"])
         )
         self.save_progress(f"Successfully unblocked {host[0]}")
 
