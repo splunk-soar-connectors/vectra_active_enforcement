@@ -4,7 +4,7 @@ Publisher: Vectra <br>
 Connector Version: 5.0.0 <br>
 Product Vendor: Vectra <br>
 Product Name: Vectra Active Enforcement <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app supports investigate and ingest actions on Vectra Active Enforcement platform
 
