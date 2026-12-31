@@ -1,7 +1,7 @@
 # Vectra Active Enforcement
 
 Publisher: Vectra <br>
-Connector Version: 5.0.0 <br>
+Connector Version: 5.1.0 <br>
 Product Vendor: Vectra <br>
 Product Name: Vectra Active Enforcement <br>
 Minimum Product Version: 7.0.0
