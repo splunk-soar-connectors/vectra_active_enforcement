@@ -1,4 +1,4 @@
-# File: vectraactiveenforcement_connector.py
+# This source file is vectraactiveenforcement_connector.py.
 #
 # Copyright Vectra 2017-2026
 #

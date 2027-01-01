@@ -1,4 +1,4 @@
-# File: vectraactiveenforcement_consts.py
+# This source file is vectraactiveenforcement_consts.py.
 #
 # Copyright Vectra 2017-2026
 #
